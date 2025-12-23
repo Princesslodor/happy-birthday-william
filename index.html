@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday My Love</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; font-family: 'Fredoka', cursive; }
+
+body {
+  margin: 0;
+  background: linear-gradient(#e4f4ff, #cfe9ff);
+  overflow: hidden;
+}
+
+.page {
+  display: none;
+  height: 100vh;
+  padding: 20px;
+  text-align: center;
+}
+
+.active {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+h1, h2, p { color: #2b6ea5; }
+
+button {
+  margin-top: 20px;
+  padding: 14px 30px;
+  border: none;
+  border-radius: 30px;
+  background: #7cc3ff;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover { background: #5ab0ff; transform: scale(1.05); }
+
+input {
+  padding: 12px;
+  border-radius: 20px;
+  border: 2px solid #7cc3ff;
+  outline: none;
+  font-size: 16px;
+}
+
+.photo-box img {
+  max-width: 220px;
+  border-radius: 18px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+  margin: 10px;
+}
+
+.letter-scroll {
+  max-width: 700px;
+  max-height: 320px;
+  background: linear-gradient(#fff, #f4f9ff);
+  padding: 30px;
+  border-radius: 22px;
+  overflow-y: auto;
+  text-align: left;
+  line-height: 1.8;
+  box-shadow: inset 0 0 20px rgba(124,195,255,0.2),
+              0 0 30px rgba(124,195,255,0.4);
+  position: relative;
+}
+
+.letter-scroll::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background: repeating-linear-gradient(
+    transparent,
+    transparent 24px,
+    rgba(0,0,0,0.03) 25px
+  );
+  pointer-events:none;
+}
+
+.cursor { animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.heart {
+  position: absolute;
+  animation: floatUp 6s linear infinite;
+}
+@keyframes floatUp {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-800px); opacity: 0; }
+}
+
+.confetti {
+  position: absolute;
+  animation: fall 4s linear forwards;
+}
+@keyframes fall {
+  to { transform: translateY(800px) rotate(360deg); opacity: 0; }
+}
+
+#finalSurprise {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(#7cc3ff, #2b6ea5);
+  color: white;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  animation: fadeIn 2s forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* PHOTO SLIDER */
+#photoSlider {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+}
+#photoSlider img {
+  max-width: 300px;
+  border-radius: 18px;
+  margin: 10px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+
+<body>
+
+<!-- PASSWORD -->
+<div class="page active" id="page0">
+  <h1>🔒 Secret Page</h1>
+  <p>This is only for you, my love 💙</p>
+  <input id="password" placeholder="Enter password">
+  <button onclick="checkPassword()">Unlock 💙</button>
+</div>
+
+<!-- COUNTDOWN -->
+<div class="page" id="pageCountdown">
+  <h1>🎂 Birthday Countdown 🎂</h1>
+  <h2 id="countdown"></h2>
+  <button onclick="nextPage(1)">Continue 💙</button>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page" id="page1">
+  <h1>Happy Birthday<br>to my pogi William 🩵</h1>
+  <button onclick="nextPage(2)">Next</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+  <h2>I have a letter for you 💌</h2>
+  <button onclick="nextPage(3)">Proceed</button>
+</div>
+
+<!-- PAGE 3 LETTER -->
+<div class="page" id="page3">
+  <h2>To the love of my life 💙</h2>
+  <div class="letter-scroll" id="letterBox">
+    <span id="letterText"></span><span class="cursor">|</span>
+  </div>
+  
+  <!-- Button to show photo slider -->
+  <button onclick="showSlider()" style="margin-top:20px;">Our Picture 💙</button>
+</div>
+
+<!-- PAGE 4 PHOTO SLIDER -->
+<div class="page" id="page4">
+  <h2>A picture of us together 💖</h2>
+  <div id="photoSlider" style="display:flex; flex-direction:column; align-items:center;">
+    <img id="sliderImage" src="my baby.jpg">
+    <button onclick="nextSlide()">Next ></button>
+  </div>
+</div>
+
+<!-- PAGE 5 MUSIC -->
+<div class="page" id="page5">
+  <h2>A song just for you 🎶</h2>
+  <iframe width="300" height="170"
+    src="https://www.youtube.com/embed/hKgl5-lkT8U"
+    allowfullscreen></iframe>
+  <button onclick="triggerFinal()">Next</button>
+</div>
+
+<!-- FINAL SURPRISE -->
+<div class="page" id="page6">
+  <h1>💙 I choose you 💙</h1>
+  <h2>In this life and the next</h2>
+  <p>Happy Birthday, my forever 🤍</p>
+  <button onclick="openGift()">🎁 Open Your Gift</button>
+</div>
+
+<!-- GIFT MESSAGE -->
+<div id="gift" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); color:white; justify-content:center; align-items:center; flex-direction:column; z-index:999;">
+  <div style="background:#7cc3ff; padding:30px; border-radius:20px; text-align:center; max-width:500px;">
+    <h2>🎁 Surprise! 🎁</h2>
+    <p>Hope you like this gift for you for now, I’ll promise mabawi ako saimo ❤️ I love you so so much 💙</p>
+    <button onclick="closeGift()">Close</button>
+  </div>
+</div>
+
+<script>
+/* PASSWORD */
+function checkPassword() {
+  if (password.value.toLowerCase() === 'william') {
+    confetti();
+    showPage('pageCountdown');
+  } else alert('Wrong password 😛');
+}
+
+/* COUNTDOWN */
+const birthday = new Date('2025-12-29');
+setInterval(() => {
+  const diff = birthday - new Date();
+  countdown.innerText = diff <= 0
+    ? "🎉 TODAY IS YOUR BIRTHDAY 🎂"
+    : Math.floor(diff / (1000*60*60*24)) + " days to go 💙";
+}, 1000);
+
+/* NAVIGATION */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function nextPage(n) {
+  showPage('page' + n);
+  if (n === 3) startLetter();
+}
+
+/* LETTER */
+const message = `to the love of my life,
+
+happiest birthday to my dearest love my william, i thank for this day because you exist and that makes me the happiest person alive. i thank the universe for letting our paths cross and for us to meet in this lifetime.
+i wish that the world will be more kinder
+to you, shower you with love, and fill you with happiness because you deserve the best for bringing joy to everyone's life by your presence.
+all I want is for us to be together, if the heaven permits us and my soul will look for you in every places you will be in. I wish I was with you today celebrating your birthday but i’m still happy for you hope your happy too because it’s you day hayyss gurang na ang baby ko bulbolon na ahiton ko naman an soon, let’s celebrate again ur birthday pag uli mo ah i love you, and thank you for being my happiness.
+
+love princess.`;
+
+let i = 0;
+function startLetter() {
+  letterText.innerHTML = "";
+  i = 0;
+  type();
+}
+function type() {
+  if (i < message.length) {
+    letterText.innerHTML += message[i] === "\n" ? "<br>" : message[i];
+    i++;
+    setTimeout(type, 35);
+  } else autoScroll();
+}
+function autoScroll() {
+  const box = letterBox;
+  let s = setInterval(() => {
+    if (box.scrollTop + box.clientHeight < box.scrollHeight) box.scrollTop++;
+    else clearInterval(s);
+  }, 40);
+}
+
+/* PHOTO SLIDER */
+const photos = ["my baby.jpg","my baby1.jpg","my baby2.jpg","my baby3.jpg","my baby4.jpg"];
+let slideIndex = 0;
+function showSlider() {
+  showPage('page4');
+  slideIndex = 0;
+  document.getElementById('sliderImage').src = photos[slideIndex];
+}
+function nextSlide() {
+  slideIndex++;
+  if(slideIndex < photos.length){
+    document.getElementById('sliderImage').src = photos[slideIndex];
+  } else {
+    nextPage(5); // go to song page
+  }
+}
+
+/* HEARTS */
+setInterval(() => {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.innerHTML = '💗';
+  h.style.left = Math.random()*100+'vw';
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+}, 600);
+
+/* CONFETTI */
+function confetti() {
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.innerHTML='🎉';
+    c.style.left=Math.random()*100+'vw';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+}
+
+/* FINAL SURPRISE + KISS EMOJIS */
+function triggerFinal() {
+  confetti();
+  showKisses();
+  showPage('page6');
+}
+
+function showKisses() {
+  const kisses = ['💋','💖','💗','💌'];
+  for(let i=0;i<40;i++){
+    const kiss = document.createElement('div');
+    kiss.innerHTML = kisses[Math.floor(Math.random()*kisses.length)];
+    kiss.style.position = 'absolute';
+    kiss.style.left = Math.random()*100+'vw';
+    kiss.style.top = Math.random()*-50+'vh';
+    kiss.style.fontSize = (20+Math.random()*30)+'px';
+    kiss.style.opacity = 0.8;
+    document.body.appendChild(kiss);
+
+    let duration = 4000 + Math.random()*2000;
+    kiss.animate([
+      { transform: `translateY(0) rotate(0deg)`, opacity: 0.8 },
+      { transform: `translateY(800px) rotate(360deg)`, opacity: 0 }
+    ], {
+      duration: duration,
+      easing: 'linear'
+    });
+
+    setTimeout(()=>kiss.remove(), duration);
+  }
+}
+
+/* OPEN GIFT */
+function openGift() {
+  const gift = document.getElementById('gift');
+  gift.style.display='flex';
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.innerHTML='🎉💖';
+    c.style.left=Math.random()*100+'vw';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+  for(let i=0;i<20;i++){
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.innerHTML = '💗';
+    h.style.left = Math.random()*100+'vw';
+    h.style.top = Math.random()*-50+'vh';
+    h.style.fontSize = (15+Math.random()*25)+'px';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),4000);
+  }
+}
+
+function closeGift() {
+  document.getElementById('gift').style.display='none';
+}
+</script>
+
+</body>
+</html>
